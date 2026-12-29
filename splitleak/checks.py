@@ -173,3 +173,20 @@ def check(train: pd.DataFrame, test: pd.DataFrame, *, target=None, date=None, ho
     if target:
         findings += check_proxies(train, test, target, ignore=ids)
     return sorted(findings, key=lambda f: [FAIL, WARN, INFO].index(f.level))
+
+
+def check_folds(data: pd.DataFrame, folds, **kwargs) -> list[Finding]:
+    """Run check() on every cross-validation fold.
+
+    ``folds`` yields (train_positions, test_positions), as ``splitter.split(data)`` does in
+    scikit-learn. Takes the same keyword arguments as check(). Each message starts with the fold
+    number, counted from 1.
+    """
+    findings = []
+    number = 0
+    for number, (train_at, test_at) in enumerate(folds, start=1):
+        for f in check(data.iloc[train_at], data.iloc[test_at], **kwargs):
+            findings.append(Finding(f.level, f.check, f"fold {number}: {f.message}"))
+    if not number:
+        raise ValueError("folds is empty, so nothing was checked")
+    return sorted(findings, key=lambda f: [FAIL, WARN, INFO].index(f.level))

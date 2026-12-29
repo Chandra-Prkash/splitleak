@@ -40,6 +40,22 @@ from splitleak import check
 findings = check(train_df, test_df, target="churned", date="snapshot_date", horizon="6mo")
 ```
 
+## Cross-validation
+
+A time-series splitter keeps folds in date order but can still leak through the outcome window.
+Check every fold:
+
+```python
+from sklearn.model_selection import TimeSeriesSplit
+from splitleak import check_folds
+
+df = df.sort_values("snapshot_date").reset_index(drop=True)
+splitter = TimeSeriesSplit(n_splits=5)
+findings = check_folds(df, splitter.split(df), date="snapshot_date", horizon="6mo")
+```
+
+`TimeSeriesSplit(gap=...)` counts rows, not days, so a gap that looks large enough may not be.
+
 ## What it checks
 
 | Check | Fails or warns when | Needs |
@@ -56,7 +72,8 @@ findings = check(train_df, test_df, target="churned", date="snapshot_date", hori
   feature predicts the target almost perfectly.
 - No failures means these checks found nothing, not that the data is leak-free.
 - The target check covers two-class and numeric targets.
-- It expects one test period that comes after training. For k-fold time series, check each fold.
+- `check` expects test data that comes after training. Cross-validation folds go through `check_folds`,
+  which is available from Python only, not the command line.
 
 For broader audits, including your code and notebooks, see
 [LeakLens](https://github.com/eyadstein/leaklens) and [Deepchecks](https://github.com/deepchecks/deepchecks).

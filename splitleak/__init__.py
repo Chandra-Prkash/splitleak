@@ -1,4 +1,4 @@
-from .checks import FAIL, INFO, WARN, Finding, check, parse_horizon
+from .checks import FAIL, INFO, WARN, Finding, check, check_folds, parse_horizon
 
-__all__ = ["FAIL", "INFO", "WARN", "Finding", "check", "parse_horizon"]
-__version__ = "0.1.0"
+__all__ = ["FAIL", "INFO", "WARN", "Finding", "check", "check_folds", "parse_horizon"]
+__version__ = "0.2.0"
