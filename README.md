@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/Chandra-Prkash/splitleak/actions/workflows/ci.yml/badge.svg)](https://github.com/Chandra-Prkash/splitleak/actions/workflows/ci.yml)
 
+**[▶ Try it in your browser](https://splitleak.streamlit.app/)**
+
 **Your train and test dates don't overlap. Your model can still be cheating.**
 
 If a model predicts what happens *next* (churn, loan default, readmission), each training label is
