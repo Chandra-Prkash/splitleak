@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "splitleak"
+version = "0.1.0"
+description = "Catch train/test leakage, including outcome windows that run into the test period."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Chandra Prakash" }]
+dependencies = ["pandas>=2.0"]
+
+[project.scripts]
+splitleak = "splitleak.__main__:main"
+
+[tool.setuptools]
+packages = ["splitleak"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
