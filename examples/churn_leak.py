@@ -25,12 +25,17 @@ def snapshot(orders: pd.DataFrame, cutoff: str) -> pd.DataFrame:
     return t.reset_index().assign(snapshot_date=cutoff)
 
 
-def main() -> None:
+def load_orders() -> pd.DataFrame:
+    """The CDNOW orders, cleaned the way the churn project cleans them."""
     orders = pd.read_csv(URL, sep=r"\s+", header=None, skiprows=1, dtype={"date": str},
                          names=["customer_id", "date", "items", "amount"])
     orders["date"] = pd.to_datetime(orders["date"], format="%Y%m%d")
-    # same cleaning as the churn project: drop free lines, one order per customer per day
-    orders = orders[orders.amount > 0].groupby(["customer_id", "date"], as_index=False).amount.sum()
+    # drop free lines, one order per customer per day
+    return orders[orders.amount > 0].groupby(["customer_id", "date"], as_index=False).amount.sum()
+
+
+def main() -> None:
+    orders = load_orders()
     test = snapshot(orders, "1997-12-31")
     for label, cutoff in (("FIRST VERSION", "1997-09-30"), ("FIXED", "1997-06-30")):
         print(f"\n{label}: training snapshot {cutoff}")
